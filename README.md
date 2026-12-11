@@ -60,7 +60,7 @@ On a Forge Neo without native support, the extension does it all by itself, as d
 ### v0.3.0 - Forge Neo's New Presets
 
 - **Works with Forge Neo's new UI presets** - after Forge Neo's [presets update](https://github.com/Haoming02/sd-webui-forge-classic/pull/1680) the extension stayed disabled; it now loads on the new Forge Neo and on older ones
-- **Forge's own Qwen-Image-2.1 preset** - the new Forge Neo has a **Qwen-Image-2.1** preset of its own, which the extension leaves as it is: for turbo checkpoints, set **Viggle Turbo**, 8 steps and CFG 1 on it in Forge's **Presets Editor**, or save them there as a new preset such as *Qwen-Image-2.1 Turbo*. On an older Forge Neo the **qwen21** preset works as before
+- **Forge's own Qwen-Image-2.1 preset** - the new Forge Neo has a **Qwen-Image-2.1** preset of its own, which the extension leaves as it is: for turbo checkpoints, set **Viggle Turbo**, 8 steps and CFG 1 on it in Forge's **Preset Editor**, or save them there as a new preset such as *Qwen-Image-2.1 Turbo*. On an older Forge Neo the **qwen21** preset works as before
 - **Turbo and Base suggestions for Model Profiles** - with [Model Profiles](https://github.com/eduardoabreu81/sd-model-profiles-neo) installed, a **Turbo** profile (Euler, Viggle Turbo, 8 steps, CFG 1) and a **Base** profile (Euler, Qwen Base, 20 steps, CFG 2.5) are suggested
 
 ### v0.2.1 - Tiled VAE Fix
@@ -221,7 +221,7 @@ For **image editing**, keep the settings of your checkpoint with **Denoising str
 ## 💡 Tips
 
 - Keep **Diffusion in Low Bits** on *Automatic*; with LoRAs on an int8 checkpoint, pick *Automatic (fp16 LoRA)*, which applies the LoRA while generating instead of merging it into the 8-bit weights, where part of it is lost
-- To keep **Viggle Turbo** after switching presets, set it on the **Qwen-Image-2.1** preset in Forge's **Presets Editor**, or save it there as a new preset such as *Qwen-Image-2.1 Turbo*; on an older Forge Neo, in **Settings** → **Presets** → **QWEN21**
+- To keep **Viggle Turbo** after switching presets, set it on the **Qwen-Image-2.1** preset in Forge's **Preset Editor**, or save it there as a new preset such as *Qwen-Image-2.1 Turbo*; on an older Forge Neo, in **Settings** → **Presets** → **QWEN21**
 - **Viggle Turbo** is for turbo checkpoints only - on a base checkpoint it leaves grain in fine detail such as hair, at any step count; use **Qwen Base** or **Simple** there
 - With CFG above 1, **Settings** → **Optimizations** → **Skip Negative Prompt during Later Steps** at 0.5, with **For the above option, skip every step** on, makes a base checkpoint about 12% faster with a near-identical image
 - Many style LoRAs are made for the base model - on a turbo checkpoint, try a higher weight (1.2-1.5) or use them with a base checkpoint
