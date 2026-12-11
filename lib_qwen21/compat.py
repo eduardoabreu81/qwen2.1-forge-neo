@@ -5,7 +5,8 @@ import importlib
 import importlib.metadata
 import inspect
 
-# what the extension imports or patches, by module; an older Forge Neo misses some of these
+# what the extension imports or patches, by module; an older Forge Neo misses some of these. The UI preset is not here:
+# presets.py adapts to either preset system of Forge Neo, and without one the model still works
 REQUIRED = {
     "backend.text_processing._comfy": ("SDClipModel", "SDTokenizer", "INF", "EMBEDDINGS", "TOKEN_WEIGHTS"),
     "backend.text_processing.emphasis": ("EmphasisNone", "uses_emphasis"),
@@ -25,7 +26,6 @@ REQUIRED = {
     "huggingface_guess.detection": ("detect_unet_config", "count_blocks"),
     "huggingface_guess.model_list": ("models", "BASE", "ModelType"),
     "huggingface_guess.latent": ("LatentFormat",),
-    "modules_forge.presets": ("PresetArch", "SAMPLERS", "SCHEDULERS", "STEPS", "CFG", "register"),
     "modules_forge.packages.comfy.lora": ("model_lora_keys_unet",),
     "modules.options": ("OptionInfo", "options_section"),
     "modules.processing": ("StableDiffusionProcessing",),

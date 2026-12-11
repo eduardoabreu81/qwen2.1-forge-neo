@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "profiles": [
+    {
+      "preset": "qwen21",
+      "name": "Turbo",
+      "values": {"sampler": "Euler", "scheduler": "Viggle Turbo", "steps": 8, "cfg": 1.0}
+    },
+    {
+      "preset": "qwen21",
+      "name": "Base",
+      "values": {"sampler": "Euler", "scheduler": "Qwen Base", "steps": 20, "cfg": 2.5}
+    }
+  ]
+}

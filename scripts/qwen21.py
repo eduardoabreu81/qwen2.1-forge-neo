@@ -40,6 +40,15 @@ except Exception:
     print("[Qwen-Image 2.1] failed to enable, Forge Neo is unchanged:")
     traceback.print_exc()
 
+# Forge Neo's own Qwen-Image 2.1 support brings its preset as well
+if ENABLED and not native.ACTIVE:
+    try:
+        from lib_qwen21 import presets
+
+        presets.hook()  # Forge Neo's preset registry: on every load, since a UI reload clears the callbacks
+    except Exception as e:
+        print(f"[Qwen-Image 2.1] could not add its UI preset: {e}")
+
 
 _warned_sigma = False
 
