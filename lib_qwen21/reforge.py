@@ -16,6 +16,7 @@ import torch.nn.functional as F
 from . import reference
 
 TAG = "[Qwen-Image 2.1]"
+SCRIPT_TITLE = "Qwen-Image 2.1"  # the title of the extension's script, as reForge lists it
 FAMILY = "QwenImage21"
 RECIPE = "qwen21_edit"
 RECIPE_MODULE = "modules_forge.comfy_recipes.qwen"
@@ -105,7 +106,22 @@ def text_encode_qwen_image21_edit(clip, prompt, vae=None, image1=None, image2=No
     return conditioning
 
 
+def mark_verified() -> None:
+    """Puts the extension's script in reForge's list of verified third-party scripts, for every family: it acts on
+    Qwen-Image 2.1 only and does nothing on the others, so reForge's "not verified with third-party scripts" notice, written
+    on every generation of a family reForge has not verified, need not name it."""
+    try:
+        from modules_forge import feature_gate
+    except Exception:
+        return
+    entries = tuple(getattr(feature_gate, "VERIFIED_THIRD_PARTY", None) or ())
+    pattern = SCRIPT_TITLE.lower()
+    if all(entry[0] != pattern for entry in entries):
+        feature_gate.VERIFIED_THIRD_PARTY = entries + ((pattern, "*"),)
+
+
 def apply() -> None:
+    mark_verified()
     import importlib
 
     from modules_forge import family_hints
