@@ -10,6 +10,7 @@ import modules.scripts as scripts
 from lib_qwen21 import compat, native
 
 ENABLED = False
+REFORGE = False  # reForge (Panchovix): the model is reForge's own; the extension adds editing and the degrid
 INFOTEXT_TRANSPARENT = "Transparent background"
 INFOTEXT_COMPUTE = "Qwen-Image 2.1 compute"
 INFOTEXT_DEGRID = "Qwen-Image 2.1 degrid"
@@ -17,7 +18,18 @@ INFOTEXT_DEGRID = "Qwen-Image 2.1 degrid"
 
 def _enable() -> None:
     # a Forge Neo that loads the model itself keeps doing so: the extension then adds only its extras
-    global ENABLED
+    global ENABLED, REFORGE
+    from lib_qwen21 import reforge
+
+    if reforge.available():
+        problems = reforge.check()
+        if problems:
+            reforge.report(problems)
+            return
+        reforge.apply()
+        ENABLED = REFORGE = True
+        return
+
     if native.available():
         native.apply()
         native.ACTIVE = ENABLED = True
@@ -41,7 +53,7 @@ except Exception:
     traceback.print_exc()
 
 # Forge Neo's own Qwen-Image 2.1 support brings its preset as well
-if ENABLED and not native.ACTIVE:
+if ENABLED and not native.ACTIVE and not REFORGE:  # reForge sets the family's defaults itself
     try:
         from lib_qwen21 import presets
 
@@ -73,6 +85,14 @@ class Qwen21Script(scripts.Script):
         return scripts.AlwaysVisible if ENABLED else False
 
     def ui(self, is_img2img):
+        if REFORGE:
+            # reForge: reference pictures go in its own "Reference images" field; transparency needs the decoded
+            # alpha, which reForge's native path does not keep, so it is not offered here
+            with gr.Accordion("Qwen-Image 2.1", open=False):
+                gr.Markdown("Editing: put up to three pictures in reForge's <b>Reference images</b> field and describe the change.")
+                degrid = gr.Checkbox(label="Remove VAE grid (the 2- and 4-pixel pattern of the Qwen-Image 2.1 VAE)", value=True, elem_id=self.elem_id("degrid"))
+            self.infotext_fields = [(degrid, INFOTEXT_DEGRID)]
+            return [degrid]
         with gr.Accordion("Qwen-Image 2.1", open=False):
             transparent = gr.Checkbox(label="Transparent background (RGBA PNG)", value=False, elem_id=self.elem_id("transparent"))
             degrid = gr.Checkbox(label="Remove VAE grid (the 2- and 4-pixel pattern of the Qwen-Image 2.1 VAE)", value=True, elem_id=self.elem_id("degrid"))
@@ -86,13 +106,20 @@ class Qwen21Script(scripts.Script):
 
     def before_process(self, p, *args):
         # a module that imported the LoRA key mapping after startup still holds the original
-        if native.ACTIVE:
+        if native.ACTIVE or REFORGE:
             return
         from lib_qwen21 import lora
 
         lora.hook()
 
     def process(self, p, transparent=False, degrid=True, *args):
+        if REFORGE:
+            from lib_qwen21 import reforge
+
+            degrid_on = transparent  # reForge's ui returns only [degrid], so it arrives as the first argument
+            if reforge.is_qwen21(p) and degrid_on:
+                p.extra_generation_params[INFOTEXT_DEGRID] = True
+            return
         from lib_qwen21 import alpha, prompting, reference_ui
 
         if not alpha.is_qwen21(p):
@@ -118,6 +145,8 @@ class Qwen21Script(scripts.Script):
         p.extra_generation_params[INFOTEXT_TRANSPARENT] = True
 
     def before_process_init_images(self, p, pp, *args, **kwargs):
+        if REFORGE:
+            return
         from lib_qwen21 import alpha, reference_ui
 
         # Forge Neo's own support encodes the cropped area as the reference already
@@ -125,6 +154,8 @@ class Qwen21Script(scripts.Script):
             reference_ui.crop_to_inpaint_area(p, pp.get("crop_region"))
 
     def process_before_every_sampling(self, p, *args, **kwargs):
+        if REFORGE:
+            return  # reForge's native path does not read p.modified_noise
         from lib_qwen21 import alpha, reference, reference_ui
 
         if not alpha.is_qwen21(p):
@@ -136,6 +167,15 @@ class Qwen21Script(scripts.Script):
         p.modified_noise = reference.decorrelate(noise, images)
 
     def postprocess_image(self, p, pp, transparent=False, degrid=True, *args):
+        if REFORGE:
+            from lib_qwen21 import reforge
+
+            degrid_on = transparent  # reForge's ui returns only [degrid], so it arrives as the first argument
+            if degrid_on and reforge.is_qwen21(p):
+                from lib_qwen21 import degrid as grid
+
+                pp.image = grid.remove(pp.image)
+            return
         from lib_qwen21 import alpha
 
         if degrid and alpha.is_qwen21(p):

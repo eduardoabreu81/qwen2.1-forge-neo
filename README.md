@@ -48,6 +48,7 @@ On a Forge Neo without native support, the extension does it all by itself, as d
 - [Extension and Native Support](#-extension-and-native-support)
 - [What's New](#-whats-new)
 - [Features](#-features)
+- [reForge](#-reforge)
 - [Installation](#-installation)
 - [Recommended Settings](#%EF%B8%8F-recommended-settings)
 - [Tips](#-tips)
@@ -168,6 +169,16 @@ A character sheet of the character from <image1>, full body from head to feet, s
 - Checks your Forge Neo at startup and stays disabled if something it needs is missing
 - Ready for native support: on a Forge Neo that loads Qwen-Image 2.1 by itself, the extension leaves the model to Forge Neo and adds only its schedules, VAE grid removal, transparent background and edit noise fix
 - Other models are not affected
+
+---
+
+## 🔁 reForge
+
+The extension also runs on **[reForge](https://github.com/Panchovix/stable-diffusion-webui-reForge)** (Panchovix, Gradio 6), which loads Qwen-Image 2.1 itself on ComfyUI's code. There the extension adds only what reForge lacks, without changing any reForge file:
+
+- **Editing** - reForge's own **Reference images** field (up to three pictures), prepared as the diffusers pipeline does: cropped to their proportions at about 1024², RGBA for the autoencoder, over white for the vision encoder
+- **Remove VAE grid**, in the extension's accordion
+- Not on reForge yet: transparent backgrounds and the noise decorrelation (reForge's native path keeps no alpha and reads no modified noise)
 
 ---
 
