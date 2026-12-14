@@ -9,7 +9,7 @@
 [![Forge Neo](https://img.shields.io/badge/Forge-Neo-blue)](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)
 [![reForge](https://img.shields.io/badge/reForge-Gradio_6-blue)](https://github.com/Panchovix/stable-diffusion-webui-reForge)
 [![Gradio](https://img.shields.io/badge/Gradio-4.40_%7C_6-orange)](https://gradio.app/)
-[![Version](https://img.shields.io/badge/Version-0.4.0-brightgreen)](https://github.com/eduardoabreu81/qwen2.1-forge-neo)
+[![Version](https://img.shields.io/badge/Version-0.5.0-brightgreen)](https://github.com/eduardoabreu81/qwen2.1-forge-neo)
 [![License](https://img.shields.io/badge/License-AGPL--3.0-green.svg)](LICENSE)
 
 > **Extension for [Stable Diffusion WebUI Forge - Neo](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo) and [reForge](https://github.com/Panchovix/stable-diffusion-webui-reForge)**
@@ -59,13 +59,13 @@ On a Forge Neo without native support, the extension does it all by itself, as d
 
 ## 🆕 What's New
 
-### v0.4.0 - Runs On reForge
+### v0.5.0 - Transparency On reForge
 
-- **Runs on reForge** - the same install now also works on [reForge](https://github.com/Panchovix/stable-diffusion-webui-reForge) (Panchovix, Gradio 6), which loads Qwen-Image 2.1 on ComfyUI's code; the extension adds only what reForge lacks and changes no reForge file
-- **Editing on reForge** - reForge's own **Reference images** field (up to three pictures), prepared as the diffusers pipeline does: cropped to their proportions at about 1024², RGBA for the autoencoder, over white for the vision encoder
-- **Remove VAE grid** - in the extension's accordion on reForge too
-- **Not on reForge yet** - transparent backgrounds and the noise decorrelation
-- **Forge Neo unchanged** - everything works as in v0.3.0
+- **Transparent background on reForge** - the same checkbox as on Forge Neo, with the wording added and the stray specks cleared
+- **Plain pictures saved as RGB on reForge** - reForge saved every Qwen-Image 2.1 picture with the VAE's alpha, a few pixels half transparent; now only a transparent request keeps it
+- **Edits with the seed that made the input image, on reForge** - the starting noise is reshuffled from the references, as on Forge Neo, so the edit happens
+- **No "not verified" notice on reForge** - reForge lists the extension among its verified third-party scripts, so the "is not verified with third-party scripts" notice it writes on every generation of other families no longer names it
+- **Forge Neo unchanged** - the same pictures as v0.4.0, pixel for pixel
 
 Full version history: [Changelog](https://github.com/eduardoabreu81/qwen2.1-forge-neo/wiki/Changelog) on the wiki.
 
