@@ -60,8 +60,9 @@ def _clean(a: np.ndarray) -> np.ndarray | None:
     return remove_specks(a)
 
 
-def _apply_native(p, image: Image.Image) -> Image.Image:
-    # Forge Neo decodes the four channels into every image: one nobody asked to be transparent is saved as RGB
+def keep_requested(p, image: Image.Image) -> Image.Image:
+    # Forge Neo's own support and reForge decode the four channels into every image: one nobody asked to be
+    # transparent is saved as RGB, a requested one keeps its alpha, cleaned
     if image.mode != "RGBA":
         return image
     a = _clean(np.asarray(image.getchannel("A"))) if requested(p) else None
@@ -76,7 +77,7 @@ def apply(p, image: Image.Image) -> Image.Image:
     if not is_qwen21(p):
         return image
     if native.ACTIVE:
-        return _apply_native(p, image)
+        return keep_requested(p, image)
     if not requested(p):
         return image
     engine = p.sd_model

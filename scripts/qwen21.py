@@ -86,13 +86,13 @@ class Qwen21Script(scripts.Script):
 
     def ui(self, is_img2img):
         if REFORGE:
-            # reForge: reference pictures go in its own "Reference images" field; transparency needs the decoded
-            # alpha, which reForge's native path does not keep, so it is not offered here
+            # reForge: reference pictures go in its own "Reference images" field
             with gr.Accordion("Qwen-Image 2.1", open=False):
                 gr.Markdown("Editing: put up to three pictures in reForge's <b>Reference images</b> field and describe the change.")
+                transparent = gr.Checkbox(label="Transparent background (RGBA PNG)", value=False, elem_id=self.elem_id("transparent"))
                 degrid = gr.Checkbox(label="Remove VAE grid (the 2- and 4-pixel pattern of the Qwen-Image 2.1 VAE)", value=True, elem_id=self.elem_id("degrid"))
-            self.infotext_fields = [(degrid, INFOTEXT_DEGRID)]
-            return [degrid]
+            self.infotext_fields = [(transparent, INFOTEXT_TRANSPARENT), (degrid, INFOTEXT_DEGRID)]
+            return [transparent, degrid]
         with gr.Accordion("Qwen-Image 2.1", open=False):
             transparent = gr.Checkbox(label="Transparent background (RGBA PNG)", value=False, elem_id=self.elem_id("transparent"))
             degrid = gr.Checkbox(label="Remove VAE grid (the 2- and 4-pixel pattern of the Qwen-Image 2.1 VAE)", value=True, elem_id=self.elem_id("degrid"))
@@ -114,11 +114,17 @@ class Qwen21Script(scripts.Script):
 
     def process(self, p, transparent=False, degrid=True, *args):
         if REFORGE:
-            from lib_qwen21 import reforge
+            from lib_qwen21 import prompting, reforge
 
-            degrid_on = transparent  # reForge's ui returns only [degrid], so it arrives as the first argument
-            if reforge.is_qwen21(p) and degrid_on:
+            if not reforge.is_qwen21(p):
+                return
+            if degrid:
                 p.extra_generation_params[INFOTEXT_DEGRID] = True
+            if transparent:
+                p.all_prompts = [prompting.transparent(x) for x in p.all_prompts]
+                if getattr(p, "all_hr_prompts", None):
+                    p.all_hr_prompts = [prompting.transparent(x) for x in p.all_hr_prompts]
+                p.extra_generation_params[INFOTEXT_TRANSPARENT] = True
             return
         from lib_qwen21 import alpha, prompting, reference_ui
 
@@ -155,7 +161,12 @@ class Qwen21Script(scripts.Script):
 
     def process_before_every_sampling(self, p, *args, **kwargs):
         if REFORGE:
-            return  # reForge's native path does not read p.modified_noise
+            from lib_qwen21 import reforge
+
+            # reForge's native path makes its own noise and reads no p.modified_noise: the extension shuffles it
+            # where reForge makes it, keyed on the references its "Reference images" field gave this generation
+            reforge.decorrelate_with(getattr(p, "_reference_pixels", None) if reforge.is_qwen21(p) else None)
+            return
         from lib_qwen21 import alpha, reference, reference_ui
 
         if not alpha.is_qwen21(p):
@@ -166,15 +177,24 @@ class Qwen21Script(scripts.Script):
         noise = p.modified_noise if getattr(p, "modified_noise", None) is not None else kwargs["noise"]
         p.modified_noise = reference.decorrelate(noise, images)
 
-    def postprocess_image(self, p, pp, transparent=False, degrid=True, *args):
+    def postprocess(self, p, processed, *args):
         if REFORGE:
             from lib_qwen21 import reforge
 
-            degrid_on = transparent  # reForge's ui returns only [degrid], so it arrives as the first argument
-            if degrid_on and reforge.is_qwen21(p):
+            reforge.decorrelate_with(None)
+
+    def postprocess_image(self, p, pp, transparent=False, degrid=True, *args):
+        if REFORGE:
+            from lib_qwen21 import alpha, reforge
+
+            if not reforge.is_qwen21(p):
+                return
+            if degrid:
                 from lib_qwen21 import degrid as grid
 
                 pp.image = grid.remove(pp.image)
+            # reForge saves the VAE's fourth channel in every image: RGB unless transparency was asked for
+            pp.image = alpha.keep_requested(p, pp.image)
             return
         from lib_qwen21 import alpha
 

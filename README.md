@@ -7,11 +7,12 @@
 <div align="center">
 
 [![Forge Neo](https://img.shields.io/badge/Forge-Neo-blue)](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)
-[![Gradio](https://img.shields.io/badge/Gradio-4.40.0-orange)](https://gradio.app/)
+[![reForge](https://img.shields.io/badge/reForge-Gradio_6-blue)](https://github.com/Panchovix/stable-diffusion-webui-reForge)
+[![Gradio](https://img.shields.io/badge/Gradio-4.40_%7C_6-orange)](https://gradio.app/)
 [![Version](https://img.shields.io/badge/Version-0.4.0-brightgreen)](https://github.com/eduardoabreu81/qwen2.1-forge-neo)
 [![License](https://img.shields.io/badge/License-AGPL--3.0-green.svg)](LICENSE)
 
-> **Extension for [Stable Diffusion WebUI Forge - Neo](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)**
+> **Extension for [Stable Diffusion WebUI Forge - Neo](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo) and [reForge](https://github.com/Panchovix/stable-diffusion-webui-reForge)**
 
 </div>
 
@@ -180,13 +181,14 @@ The extension also runs on **[reForge](https://github.com/Panchovix/stable-diffu
 
 - **Editing** - reForge's own **Reference images** field (up to three pictures), prepared as the diffusers pipeline does: cropped to their proportions at about 1024², RGBA for the autoencoder, over white for the vision encoder
 - **Remove VAE grid**, in the extension's accordion
-- Not on reForge yet: transparent backgrounds and the noise decorrelation (reForge's native path keeps no alpha and reads no modified noise)
+- **Transparent background** - the same checkbox, with the wording added and the stray specks cleared; without it the pictures are saved as RGB (reForge alone saves the VAE's alpha in every Qwen-Image 2.1 picture, with a few half-transparent pixels)
+- **Edits with the seed that made the input image** - the starting noise is reshuffled from the references, as on Forge Neo, so the edit happens
 
 ---
 
 ## 📦 Installation
 
-1. Open Forge Neo WebUI
+1. Open Forge Neo or reForge
 2. Go to **Extensions** → **Install from URL**
 3. Paste: `https://github.com/eduardoabreu81/qwen2.1-forge-neo`
 4. Click **Install** and restart the WebUI

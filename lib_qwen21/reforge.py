@@ -106,6 +106,29 @@ def text_encode_qwen_image21_edit(clip, prompt, vae=None, image1=None, image2=No
     return conditioning
 
 
+# the reference pictures of the Qwen-Image 2.1 generation in progress, for the noise decorrelation; None otherwise
+_decorrelation = {"images": None}
+
+
+def decorrelate_with(pixels) -> None:
+    """From the next sampling on, the starting noise is shuffled as Forge Neo does (reference.decorrelate), keyed on
+    these reference pictures (reForge's (1, H, W, C) tensors); None or none: the noise is left as reForge makes it."""
+    import numpy as np
+
+    pictures = [x[0] if x.ndim == 4 else x for x in (pixels or ()) if isinstance(x, torch.Tensor)]
+    _decorrelation["images"] = [np.ascontiguousarray(x.clamp(0, 1).mul(255).round().to(torch.uint8).cpu().numpy()) for x in pictures] or None
+
+
+def _prepare_noise(original):
+    def prepare_noise(latent_image, seed, noise_inds=None):
+        noise = original(latent_image, seed, noise_inds=noise_inds)
+        images = _decorrelation["images"]
+        return noise if not images else reference.decorrelate(noise, images)
+
+    prepare_noise._qwen21_original = original
+    return prepare_noise
+
+
 def mark_verified() -> None:
     """Puts the extension's script in reForge's list of verified third-party scripts, for every family: it acts on
     Qwen-Image 2.1 only and does nothing on the others, so reForge's "not verified with third-party scripts" notice, written
@@ -123,6 +146,12 @@ def mark_verified() -> None:
 def apply() -> None:
     mark_verified()
     import importlib
+
+    import comfy.sample
+
+    # every noise reForge samples from comes from here; it is only changed during an edit (decorrelate_with)
+    if getattr(comfy.sample.prepare_noise, "_qwen21_original", None) is None:
+        comfy.sample.prepare_noise = _prepare_noise(comfy.sample.prepare_noise)
 
     from modules_forge import family_hints
 

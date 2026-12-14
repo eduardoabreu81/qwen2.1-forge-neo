@@ -99,4 +99,44 @@ check("recipe: RGBA to the VAE", all(s[-1] == 4 for s in vae.shapes), str(vae.sh
 check("recipe: reference latents on the conditioning", len(cond[0][1].get("reference_latents", [])) == 2)
 cond = reforge.text_encode_qwen_image21_edit(clip, "make the sky red", vae=None, image1=pics[0])
 check("recipe without a VAE keeps the vision tokens", clip.kw["keep_vision"] is True and "reference_latents" not in cond[0][1])
+
+# noise decorrelation: reForge makes every noise in comfy.sample.prepare_noise, which the extension wraps
+import comfy.sample
+
+original = comfy.sample.prepare_noise._qwen21_original
+latent = torch.zeros(1, 64, 8, 8)
+check("prepare_noise wrapped once", getattr(original, "_qwen21_original", None) is None)
+reforge.decorrelate_with(None)
+check("without references the noise is reForge's own", torch.equal(comfy.sample.prepare_noise(latent, 7), original(latent, 7)))
+reforge.decorrelate_with([pics[0]])
+shuffled = comfy.sample.prepare_noise(latent, 7)
+base = original(latent, 7)
+check("with a reference the noise is shuffled", not torch.equal(shuffled, base))
+check("the same values, still Gaussian", torch.equal(shuffled.flatten().sort().values, base.flatten().sort().values))
+check("reproducible for the same reference", torch.equal(shuffled, comfy.sample.prepare_noise(latent, 7)))
+reforge.decorrelate_with([pics[1]])
+check("another reference, another order", not torch.equal(shuffled, comfy.sample.prepare_noise(latent, 7)))
+check("batched noise (noise_inds) works too", comfy.sample.prepare_noise(torch.zeros(2, 64, 8, 8), 7, noise_inds=[0, 1]).shape == (2, 64, 8, 8))
+reforge.decorrelate_with(None)
+check("after the generation the noise is reForge's own again", torch.equal(comfy.sample.prepare_noise(latent, 7), original(latent, 7)))
+
+# transparency: reForge saves the VAE's alpha in every Qwen-Image 2.1 picture
+import types
+
+import numpy as np
+from PIL import Image
+
+from lib_qwen21 import alpha
+
+rgba = np.full((64, 64, 4), 255, np.uint8)
+rgba[..., :3] = 120
+rgba[3, 3, 3] = 195  # the stray dip of an opaque picture
+opaque = Image.fromarray(rgba, "RGBA")
+plain = types.SimpleNamespace(extra_generation_params={}, prompt="a red bicycle")
+check("not asked for: saved as RGB", alpha.keep_requested(plain, opaque).mode == "RGB")
+cut = rgba.copy()
+cut[:, :32, 3] = 0
+asked = types.SimpleNamespace(extra_generation_params={"Transparent background": True}, prompt="a red bicycle")
+kept = alpha.keep_requested(asked, Image.fromarray(cut, "RGBA"))
+check("asked for: keeps its alpha", kept.mode == "RGBA" and np.asarray(kept)[:, :32, 3].max() == 0 and np.asarray(kept)[:, 40:, 3].min() == 255)
 print("\nRESULT:", "ALL PASS" if ok else "SOME FAILED")
