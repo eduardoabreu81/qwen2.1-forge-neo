@@ -8,7 +8,7 @@
 
 [![Forge Neo](https://img.shields.io/badge/Forge-Neo-blue)](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)
 [![Gradio](https://img.shields.io/badge/Gradio-4.40.0-orange)](https://gradio.app/)
-[![Version](https://img.shields.io/badge/Version-0.3.0-brightgreen)](https://github.com/eduardoabreu81/qwen2.1-forge-neo)
+[![Version](https://img.shields.io/badge/Version-0.4.0-brightgreen)](https://github.com/eduardoabreu81/qwen2.1-forge-neo)
 [![License](https://img.shields.io/badge/License-AGPL--3.0-green.svg)](LICENSE)
 
 > **Extension for [Stable Diffusion WebUI Forge - Neo](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)**
@@ -58,11 +58,13 @@ On a Forge Neo without native support, the extension does it all by itself, as d
 
 ## 🆕 What's New
 
-### v0.3.0 - Forge Neo's New Presets
+### v0.4.0 - Runs On reForge
 
-- **Works with Forge Neo's new UI presets** - after Forge Neo's [presets update](https://github.com/Haoming02/sd-webui-forge-classic/pull/1680) the extension stayed disabled; it now loads on the new Forge Neo and on older ones
-- **Forge's own Qwen-Image-2.1 preset** - the new Forge Neo has a **Qwen-Image-2.1** preset of its own, which the extension leaves as it is: for turbo checkpoints, set **Viggle Turbo**, 8 steps and CFG 1 on it in Forge's **Preset Editor**, or save them there as a new preset such as *Qwen-Image-2.1 Turbo*. On an older Forge Neo the **qwen21** preset works as before
-- **Turbo and Base suggestions for Model Profiles** - with [Model Profiles](https://github.com/eduardoabreu81/sd-model-profiles-neo) installed, a **Turbo** profile (Euler, Viggle Turbo, 8 steps, CFG 1) and a **Base** profile (Euler, Qwen Base, 20 steps, CFG 2.5) are suggested
+- **Runs on reForge** - the same install now also works on [reForge](https://github.com/Panchovix/stable-diffusion-webui-reForge) (Panchovix, Gradio 6), which loads Qwen-Image 2.1 on ComfyUI's code; the extension adds only what reForge lacks and changes no reForge file
+- **Editing on reForge** - reForge's own **Reference images** field (up to three pictures), prepared as the diffusers pipeline does: cropped to their proportions at about 1024², RGBA for the autoencoder, over white for the vision encoder
+- **Remove VAE grid** - in the extension's accordion on reForge too
+- **Not on reForge yet** - transparent backgrounds and the noise decorrelation
+- **Forge Neo unchanged** - everything works as in v0.3.0
 
 Full version history: [Changelog](https://github.com/eduardoabreu81/qwen2.1-forge-neo/wiki/Changelog) on the wiki.
 
