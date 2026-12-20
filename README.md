@@ -64,7 +64,6 @@ On a Forge Neo without native support, the extension does it all by itself, as d
 - **Transparent background on reForge** - the same checkbox as on Forge Neo, with the wording added and the stray specks cleared
 - **Plain pictures saved as RGB on reForge** - reForge saved every Qwen-Image 2.1 picture with the VAE's alpha, a few pixels half transparent; now only a transparent request keeps it
 - **Edits with the seed that made the input image, on reForge** - the starting noise is reshuffled from the references, as on Forge Neo, so the edit happens
-- **No "not verified" notice on reForge** - reForge lists the extension among its verified third-party scripts, so the "is not verified with third-party scripts" notice it writes on every generation of other families no longer names it
 - **Forge Neo unchanged** - the same pictures as v0.4.0, pixel for pixel
 
 Full version history: [Changelog](https://github.com/eduardoabreu81/qwen2.1-forge-neo/wiki/Changelog) on the wiki.
